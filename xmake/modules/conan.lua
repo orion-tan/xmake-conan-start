@@ -132,10 +132,10 @@ do
         usage = "xmake conan-setup [options]",
         description = "Install Conan dependencies and link to Xmake.",
         options = {{'p', "profile", "kv", "default", "The conan profile to use"},
-                   {'ph', "profile-host", "kv", nil, "The conan host profile to use"},
-                   {'pb', "profile-build", "kv", nil, "The conan build profile to use"},
-                   {'pa', "profile-all", "kv", nil, "The conan build and host profile to use"},
-                   {'of', "output-folder", "kv", "build/conan", "The output directory for Conan (-of)"},
+                   {nil, "profile-host", "kv", nil, "The conan host profile to use"},
+                   {nil, "profile-build", "kv", nil, "The conan build profile to use"},
+                   {nil, "profile-all", "kv", nil, "The conan build and host profile to use"},
+                   {'o', "output-folder", "kv", "build/conan", "The output directory for Conan (-of)"},
                    {'l', "lockfile", "kv", nil, "Use a specific lockfile"}}
     })
 

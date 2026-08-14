@@ -111,10 +111,24 @@ class XmakeDeps:
 
     def _collect(self) -> tuple[dict[str, str], list[PackageMetadata]]:
         packages = {}
-        for _, dependency in self._conanfile.dependencies.host.items():
+
+        # 初始化队列，将所有直接依赖加入队列
+        queue = [dep for _, dep in self._conanfile.dependencies.host.items()]
+        visited = set()
+
+        # 递归收集
+        while queue:
+            dependency = queue.pop(0)
             reference = str(getattr(dependency, "ref", ""))
             name = str(getattr(getattr(dependency, "ref", None), "name", ""))
-            if not name: continue
+            
+            # 去重处理
+            if not name or name in visited:
+                continue
+            visited.add(name)
+            
+            # 将当前依赖的下级依赖全部压入队列
+            queue.extend([dep for _, dep in dependency.dependencies.direct_host.items()])
             
             cpp_info = dependency.cpp_info.aggregated_components()
             values = {
@@ -131,6 +145,27 @@ class XmakeDeps:
 
         manifest = _settings_manifest(self._conanfile)
         return manifest, list(packages.values())
+
+        # for _, dependency in self._conanfile.dependencies.host.items():
+        #     reference = str(getattr(dependency, "ref", ""))
+        #     name = str(getattr(getattr(dependency, "ref", None), "name", ""))
+        #     if not name: continue
+            
+        #     cpp_info = dependency.cpp_info.aggregated_components()
+        #     values = {
+        #         xmake_field: tuple(str(x).replace("\\", "/") for x in getattr(cpp_info, conan_field, ()) or [])
+        #         for conan_field, xmake_field in _CPP_INFO_FIELDS
+        #     }
+        #     direct_dependencies = [str(getattr(dep.ref, "name")) for _, dep in dependency.dependencies.direct_host.items()]
+            
+        #     version = getattr(dependency.ref, "version", None)
+        #     packages[name] = PackageMetadata(
+        #         name=name, reference=reference, version=str(version) if version else reference,
+        #         dependencies=tuple(direct_dependencies), values=values,
+        #     )
+
+        # manifest = _settings_manifest(self._conanfile)
+        # return manifest, list(packages.values())
 
     def render(self) -> str:
         manifest, packages = self._collect()
