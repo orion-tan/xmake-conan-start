@@ -2,7 +2,7 @@ from conan import ConanFile
 import os
 import sys
 
-sys.path.append(os.path.join(os.path.abspath(__file__)))
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from xmake.xmake_deps import XmakeDeps
 
 class VideoTSConan(ConanFile):

@@ -1,20 +1,16 @@
 """Conan 2 generator for xmake system-package metadata."""
 from __future__ import annotations
 
-import math
-import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-import os
 
 try:
     from conan.tools.files import save
 except ImportError:
     save = None
 
-_PACKAGE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$")
 _PROFILE_CONF = "user.xmake_conan:profile"
 _SETTINGS = (
     ("os", "os"),

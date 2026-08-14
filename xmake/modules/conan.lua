@@ -129,7 +129,7 @@ end
 task("conan-setup")
 do
     set_menu({
-        usage = "xmake setup [options]",
+        usage = "xmake conan-setup [options]",
         description = "Install Conan dependencies and link to Xmake.",
         options = {{'p', "profile", "kv", "default", "The conan profile to use"},
                    {'ph', "profile-host", "kv", nil, "The conan host profile to use"},
@@ -167,7 +167,7 @@ do
         os.execv("conan", args)
 
         print("\n=> Configuring Xmake...")
-        os.execv("xmake", {"f", "--conan_dir=" .. conan_dir})
+        os.execv("xmake", {"f", "-c", "--conan_dir=" .. conan_dir})
         print("\n=> Setup Done! You can now run: xmake")
     end)
 end
