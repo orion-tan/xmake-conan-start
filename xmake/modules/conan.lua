@@ -134,7 +134,8 @@ do
         options = {{'p', "profile", "kv", "default", "The conan profile to use"},
                    {'ph', "profile-host", "kv", nil, "The conan host profile to use"},
                    {'pb', "profile-build", "kv", nil, "The conan build profile to use"},
-                   {'d', "dir", "kv", "build/conan", "The output directory for Conan (-of)"},
+                   {'pa', "profile-all", "kv", nil, "The conan build and host profile to use"},
+                   {'of', "output-folder", "kv", "build/conan", "The output directory for Conan (-of)"},
                    {'l', "lockfile", "kv", nil, "Use a specific lockfile"}}
     })
 
@@ -143,10 +144,15 @@ do
         local profile = option.get("profile")
         local profile_host = option.get("profile-host")
         local profile_build = option.get("profile-build")
-        local conan_dir = option.get("dir")
+        local profile_all = option.get("profile-all")
+        local conan_dir = option.get("output-folder")
         local lockfile = option.get("lockfile")
 
         local args = {"install", "."}
+        if profile_all then
+            profile_build = profile_all
+            profile_host = profile_all
+        end
         if profile_build then
             table.insert(args, "--profile:build=" .. profile_build)
         end

@@ -4,7 +4,7 @@
 
 项目通过自定义 Conan generator 将依赖的头文件目录、库目录、链接库、宏定义和编译参数写入 Lua 元数据，再由 xmake 以 system package 的形式加载。Conan 仍是依赖和二进制 ABI 的唯一来源，xmake 负责目标定义、编译和运行。
 
-当前仓库提供 Windows x64 + MSVC 的 Debug/Release profile，示例依赖为 `nlohmann_json` 和 `spdlog`。
+当前仓库提供 Windows x64 + MSVC 的 Debug/Release host profile 和 Release build profile，示例依赖为 `nlohmann_json` 和 `spdlog`。
 
 ## 环境要求
 
@@ -26,7 +26,7 @@ conan --version
 xmake --version
 ```
 
-Bundled profile 中的 MSVC 版本必须与本机匹配。可以查看 Conan 默认 profile：
+仓库内置 profile 中的 MSVC 版本必须与本机匹配。可以查看 Conan 默认 profile：
 
 ```powershell
 conan profile show -pr default
@@ -38,7 +38,12 @@ conan profile show -pr default
 conan profile detect
 ```
 
-然后按实际环境修改 `conan/profiles/host/_windows-msvc-base` 中的 `compiler.version`。例如 Visual Studio 2022 通常使用 `193`，本仓库当前配置为 `195`。
+然后按实际环境修改以下文件中的 `compiler.version`：
+
+- `conan/profiles/host/_windows-msvc-base`
+- `conan/profiles/b/windows-msvc`
+
+例如 Visual Studio 2022 通常使用 `193`，本仓库当前配置为 `195`。
 
 ## 快速开始
 
@@ -47,7 +52,7 @@ conan profile detect
 ```powershell
 xmake conan-setup `
   --profile-host=conan/profiles/host/windows-msvc-release `
-  --profile-build=default
+  --profile-build=conan/profiles/b/windows-msvc
 xmake
 xmake run videots
 ```
@@ -57,9 +62,16 @@ xmake run videots
 ```powershell
 xmake conan-setup `
   --profile-host=conan/profiles/host/windows-msvc-debug `
-  --profile-build=default
+  --profile-build=conan/profiles/b/windows-msvc
 xmake
 xmake run videots
+```
+
+运行成功后会输出类似内容：
+
+```text
+[YYYY-MM-DD HH:mm:ss.sss] [info] {"application":"VideoTS","status":"bootstrap-ready"}
+VideoTS build environment is ready.
 ```
 
 `conan-setup` 会依次执行：
@@ -81,15 +93,23 @@ xmake conan-setup --help
 使用同一个 Conan profile 作为 host 和 build profile：
 
 ```powershell
+xmake conan-setup --profile-all=default
+```
+
+也可以使用 Conan 原生的 `--profile` 简写；仅当没有传入 `--profile-host`、`--profile-build` 或 `--profile-all` 时，该参数才会生效：
+
+```powershell
 xmake conan-setup --profile=default
 ```
+
+一般建议分别指定 host 和 build profile：host profile 决定最终程序的 ABI，build profile 描述运行 Conan 构建工具的本机环境。
 
 指定 Conan 输出目录：
 
 ```powershell
-xmake conan-setup --dir=build/conan-release `
+xmake conan-setup --output-folder=build/conan-release `
   --profile-host=conan/profiles/host/windows-msvc-release `
-  --profile-build=default
+  --profile-build=conan/profiles/b/windows-msvc
 ```
 
 使用 lockfile：
@@ -97,7 +117,7 @@ xmake conan-setup --dir=build/conan-release `
 ```powershell
 xmake conan-setup --lockfile=conan.lock `
   --profile-host=conan/profiles/host/windows-msvc-release `
-  --profile-build=default
+  --profile-build=conan/profiles/b/windows-msvc
 ```
 
 清理编译产物：
@@ -126,7 +146,7 @@ add_packages("nlohmann_json", "spdlog")
 最后重新生成依赖元数据并构建：
 
 ```powershell
-xmake conan-setup --profile-host=conan/profiles/host/windows-msvc-release --profile-build=default
+xmake conan-setup --profile-host=conan/profiles/host/windows-msvc-release --profile-build=conan/profiles/b/windows-msvc
 xmake
 ```
 
@@ -149,7 +169,9 @@ xmake
 ```text
 .
 ├── conan/
-│   └── profiles/host/          # Windows MSVC host profiles
+│   └── profiles/
+│       ├── b/                  # Conan build profile
+│       └── host/               # Debug/Release host profiles
 ├── src/main.cpp                # 示例程序
 ├── xmake/modules/conan.lua     # setup 任务与 ABI 校验
 ├── xmake/xmake_deps.py         # Conan 2 自定义 generator
@@ -171,7 +193,7 @@ xmake
 尚未生成依赖元数据，或 `conan_dir` 与安装输出目录不同。优先执行：
 
 ```powershell
-xmake conan-setup --profile-host=conan/profiles/host/windows-msvc-release --profile-build=default
+xmake conan-setup --profile-host=conan/profiles/host/windows-msvc-release --profile-build=conan/profiles/b/windows-msvc
 ```
 
 ### `ABI mismatch`
