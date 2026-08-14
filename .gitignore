@@ -1,0 +1,6 @@
+build/
+*.log
+.xmake/
+.vscode/
+.cache/
+*.o
