@@ -1,0 +1,50 @@
+{
+  "name": "xmake-conan-start",
+  "version": "0.1.0",
+  "description": "Create a C++23 project using xmake and Conan 2",
+  "keywords": [
+    "xmake",
+    "conan",
+    "conan2",
+    "cpp",
+    "c-plus-plus",
+    "scaffold"
+  ],
+  "homepage": "https://github.com/orion-tan/xmake-conan-start#readme",
+  "bugs": {
+    "url": "https://github.com/orion-tan/xmake-conan-start/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/orion-tan/xmake-conan-start.git"
+  },
+  "license": "MIT",
+  "author": "orion-tan",
+  "type": "commonjs",
+  "bin": {
+    "xmake-conan-start": "bin/xmake-conan-start.cjs"
+  },
+  "files": [
+    "bin/xmake-conan-start.cjs",
+    "conan/profiles/b/windows-msvc",
+    "conan/profiles/host/_windows-msvc-base",
+    "conan/profiles/host/windows-msvc-debug",
+    "conan/profiles/host/windows-msvc-release",
+    "src/main.cpp",
+    "xmake/modules/conan.lua",
+    "xmake/xmake_deps.py",
+    "conanfile.py",
+    "template.gitignore",
+    "xmake.lua"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

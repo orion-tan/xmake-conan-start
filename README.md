@@ -6,6 +6,38 @@
 
 当前仓库提供 Windows x64 + MSVC 的 Debug/Release host profile 和 Release build profile，示例依赖为 `nlohmann_json` 和 `spdlog`。
 
+<!-- npm-only:start -->
+## 使用 npx 创建项目
+
+Node.js 18 及以上版本可直接运行：
+
+```powershell
+npx xmake-conan-start@latest my-project
+cd my-project
+```
+
+生成器会按目录名同步修改 xmake project/target、Conan recipe 名称、Python recipe 类名和示例程序显示名称。目标目录必须不存在或为空，已有文件不会被覆盖。
+
+查看 CLI 帮助：
+
+```powershell
+npx xmake-conan-start@latest --help
+```
+
+### 发布 npm 包
+
+确认 npm 包内容和测试通过后发布：
+
+```powershell
+npm test
+npm run pack:check
+npm login
+npm publish
+```
+
+后续版本先使用 `npm version patch`、`npm version minor` 或 `npm version major` 更新版本号，再执行 `npm publish`。包名 `xmake-conan-start` 当前在 npm registry 中可用，但首次发布前仍应再次确认。
+<!-- npm-only:end -->
+
 ## 环境要求
 
 - Python 3

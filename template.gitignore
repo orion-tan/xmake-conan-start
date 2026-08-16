@@ -1,0 +1,8 @@
+build/
+*.log
+.xmake/
+.vscode/
+.cache/
+*.o
+__pycache__/
+*.py[cod]
